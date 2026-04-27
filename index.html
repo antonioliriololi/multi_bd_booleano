@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método 2 — Browsing Académico PLS-SEM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    min-height: 100vh;
+    color: #111;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 2rem;
+    max-width: 720px;
+    width: 100%;
+  }
+
+  .tag {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 1.5rem 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Area buttons */
+  #area-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .area-btn {
+    padding: 6px 16px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #444;
+    background: #fff;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.15s;
+  }
+
+  .area-btn:hover {
+    background: #f0f0f0;
+    border-color: #999;
+  }
+
+  .area-btn.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+
+  /* Variable pills */
+  #var-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .pill {
+    cursor: pointer;
+    padding: 6px 14px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #444;
+    background: #fff;
+    font-family: monospace;
+    transition: all 0.15s;
+  }
+
+  .pill:hover {
+    background: #f0f0f0;
+    border-color: #888;
+    color: #111;
+  }
+
+  .pill.selected {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+
+  /* Vars section header */
+  .vars-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  /* Inputs */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 500px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+  }
+
+  label {
+    font-size: 12px;
+    color: #555;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  label span.req { color: #c0392b; font-size: 11px; }
+  label span.opt { color: #999; font-size: 11px; }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    color: #111;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #111;
+  }
+
+  /* Query box */
+  #query-box {
+    display: none;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  #query-box .qlabel {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  #query-display {
+    font-family: monospace;
+    font-size: 15px;
+    color: #111;
+    word-break: break-all;
+  }
+
+  #quote-note {
+    display: none;
+    font-size: 11px;
+    color: #888;
+    margin-top: 8px;
+  }
+
+  /* Buttons */
+  button {
+    padding: 7px 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #333;
+    background: #fff;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.15s;
+  }
+
+  button:hover {
+    background: #f0f0f0;
+    border-color: #999;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .btn-regen {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+
+  #buttons-box {
+    display: none;
+  }
+
+  .db-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .db-buttons button {
+    font-size: 13px;
+  }
+
+  #vars-section {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <p class="tag">Método 2</p>
+  <h1>Browsing Académico PLS-SEM</h1>
+  <p class="subtitle">
+    Elige tu área, selecciona una variable de la lista o escribe la tuya,
+    y abre la búsqueda directamente en la base de datos que prefieras.
+  </p>
+
+  <hr class="divider">
+
+  <p class="section-label">1. Elige tu área de investigación</p>
+  <div id="area-pills"></div>
+
+  <div id="vars-section">
+    <hr class="divider">
+    <div class="vars-header">
+      <p class="section-label" style="margin:0;">
+        2. Selecciona una variable
+        <span style="font-size:10px; color:#aaa; text-transform:none; letter-spacing:0;">
+          &nbsp;— clic para cargarla en Variable 1
+        </span>
+      </p>
+      <button class="btn-regen" onclick="randomize()">Nuevas 10</button>
+    </div>
+    <div id="var-grid"></div>
+  </div>
+
+  <hr class="divider">
+  <p class="section-label">3. Completa tu búsqueda</p>
+  <div class="inputs-grid">
+    <div>
+      <label>Variable 1 <span class="req">requerida</span></label>
+      <input type="text" id="var1" placeholder="ej. loyalty" oninput="updateQuery()" />
+    </div>
+    <div>
+      <label>Variable 2 <span class="opt">opcional</span></label>
+      <input type="text" id="var2" placeholder="ej. service quality" oninput="updateQuery()" />
+    </div>
+  </div>
+
+  <div id="query-box">
+    <p class="qlabel">Ecuación generada</p>
+    <code id="query-display"></code>
+    <p id="quote-note">Los términos compuestos se entrecomillan automáticamente según la sintaxis de cada base de datos.</p>
+  </div>
+
+  <div id="buttons-box">
+    <p class="section-label">4. Abrir en base de datos</p>
+    <div class="db-buttons">
+      <button onclick="openDB('sciencedirect')">ScienceDirect</button>
+      <button onclick="openDB('scholar')">Google Scholar</button>
+      <button onclick="openDB('taylor')">Taylor &amp; Francis</button>
+      <button onclick="openDB('emerald')">Emerald Insight</button>
+      <button onclick="openDB('sage')">Sage Publishing</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const AREAS = {
+  'Marketing': ['loyalty','brand image','customer satisfaction','purchase intention','brand awareness','perceived quality','trust','word of mouth','brand equity','customer engagement','social media marketing','digital marketing','influencer marketing','content marketing','customer retention','perceived value','online reviews','consumer behavior','advertising effectiveness','price perception','market orientation','brand loyalty','customer experience','competitive advantage','brand identity','customer lifetime value','promotions','viral marketing','brand perception','hedonic motivation'],
+  'Human Resources': ['job satisfaction','organizational commitment','employee motivation','work engagement','turnover intention','job performance','leadership','organizational culture','training','compensation','talent management','knowledge management','empowerment','organizational justice','work-life balance','psychological safety','organizational citizenship behavior','team cohesion','job stress','burnout','emotional intelligence','transformational leadership','servant leadership','organizational learning','absenteeism','human capital','self-efficacy','feedback','job autonomy','proactive behavior'],
+  'Organizational Behavior': ['organizational commitment','job satisfaction','work engagement','organizational culture','leadership','motivation','trust','teamwork','communication','organizational learning','knowledge sharing','creativity','innovation','psychological capital','resilience','organizational citizenship behavior','job performance','burnout','emotional intelligence','transformational leadership','organizational justice','empowerment','self-efficacy','proactive behavior','organizational identification','work motivation','conflict management','psychological empowerment','organizational support','group cohesion'],
+  'E-commerce': ['purchase intention','trust','perceived usefulness','ease of use','customer satisfaction','online loyalty','security','privacy','website quality','user experience','digital trust','social influence','information quality','service quality','customer engagement','electronic word of mouth','mobile commerce','perceived risk','adoption intention','technology acceptance','online shopping behavior','digital payment','customer retention','convenience','platform quality','delivery quality','return policy','personalization','chatbot acceptance','augmented reality adoption'],
+  'Public Administration': ['citizen satisfaction','public service quality','transparency','accountability','e-government','digital governance','institutional trust','administrative efficiency','public trust','citizen participation','government performance','organizational commitment','job satisfaction','leadership','public innovation','service delivery','organizational culture','performance management','public accountability','citizen engagement','administrative capacity','policy implementation','public value','organizational change','corruption perception','fiscal management','interoperability','digital transformation','municipal management','public sector efficiency'],
+  'Higher Education': ['academic performance','student satisfaction','learning outcomes','student engagement','teaching quality','e-learning','blended learning','academic motivation','dropout intention','student loyalty','university image','perceived quality','digital literacy','online learning','student well-being','academic self-efficacy','faculty performance','curriculum quality','student support','research productivity','graduate employability','knowledge transfer','student retention','academic stress','university reputation','learning environment','instructional technology','collaborative learning','academic integrity','student feedback']
+};
+
+let currentArea = null;
+let currentVars = [];
+let selectedVar = null;
+
+function initAreas() {
+  const container = document.getElementById('area-pills');
+  Object.keys(AREAS).forEach(area => {
+    const btn = document.createElement('button');
+    btn.className = 'area-btn';
+    btn.textContent = area;
+    btn.onclick = () => selectArea(area);
+    container.appendChild(btn);
+  });
+}
+
+function selectArea(area) {
+  currentArea = area;
+  selectedVar = null;
+  document.querySelectorAll('.area-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === area);
+  });
+  document.getElementById('vars-section').style.display = 'block';
+  randomize();
+}
+
+function randomize() {
+  if (!currentArea) return;
+  const pool = [...AREAS[currentArea]];
+  const picked = [];
+  while (picked.length < 10 && pool.length > 0) {
+    const i = Math.floor(Math.random() * pool.length);
+    picked.push(pool.splice(i, 1)[0]);
+  }
+  currentVars = picked;
+  selectedVar = null;
+  renderVars();
+}
+
+function renderVars() {
+  const grid = document.getElementById('var-grid');
+  grid.innerHTML = '';
+  currentVars.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (v === selectedVar ? ' selected' : '');
+    btn.textContent = v;
+    btn.onclick = () => selectVar(v);
+    grid.appendChild(btn);
+  });
+}
+
+function selectVar(v) {
+  selectedVar = v;
+  document.getElementById('var1').value = v;
+  renderVars();
+  updateQuery();
+}
+
+function fmt(v) {
+  v = v.trim();
+  return v.includes(' ') ? '"' + v + '"' : v;
+}
+
+function updateQuery() {
+  const v1 = document.getElementById('var1').value.trim();
+  const v2 = document.getElementById('var2').value.trim();
+  const qBox = document.getElementById('query-box');
+  const bBox = document.getElementById('buttons-box');
+  const qDisplay = document.getElementById('query-display');
+  const note = document.getElementById('quote-note');
+
+  if (!v1) {
+    qBox.style.display = 'none';
+    bBox.style.display = 'none';
+    return;
+  }
+
+  const q = 'pls-sem AND ' + fmt(v1) + (v2 ? ' AND ' + fmt(v2) : '');
+  qDisplay.textContent = q;
+  note.style.display = (v1.includes(' ') || (v2 && v2.includes(' '))) ? 'block' : 'none';
+  qBox.style.display = 'block';
+  bBox.style.display = 'block';
+}
+
+function openDB(db) {
+  const v1 = document.getElementById('var1').value.trim();
+  const v2 = document.getElementById('var2').value.trim();
+  if (!v1) return;
+  const q = 'pls-sem AND ' + fmt(v1) + (v2 ? ' AND ' + fmt(v2) : '');
+  const urls = {
+    sciencedirect: 'https://www.sciencedirect.com/search?qs=' + encodeURIComponent(q),
+    scholar:       'https://scholar.google.com/scholar?q=' + encodeURIComponent(q),
+    taylor:        'https://www.tandfonline.com/action/doSearch?AllField=' + encodeURIComponent(q),
+    emerald:       'https://www.emerald.com/journals/search-results?page=1&q=' + encodeURIComponent(q) + '&fl_SiteID=3&allJournals=1',
+    sage:          'https://journals.sagepub.com/action/doSearch?AllField=' + encodeURIComponent(q)
+  };
+  if (urls[db]) window.open(urls[db], '_blank');
+}
+
+initAreas();
+</script>
+
+</body>
+</html>
